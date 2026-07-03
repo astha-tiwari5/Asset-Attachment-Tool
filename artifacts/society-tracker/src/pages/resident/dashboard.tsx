@@ -212,7 +212,7 @@ export default function ResidentDashboard() {
                     />
 
                     <div className="space-y-2">
-                      <FormLabel>Photo (Optional)</FormLabel>
+                      <label className="text-sm font-medium leading-none">Photo (Optional)</label>
                       <div className="flex items-center gap-4">
                         <Button 
                           type="button" 
