@@ -1,0 +1,66 @@
+You are an expert full-stack engineer. Your task is to build a fully functional, production-ready "Society Maintenance Tracker" application based on the detailed specifications below. 
+
+Provide the COMPLETE, unbroken source code for all backend and frontend files. Do not use placeholders, do not leave functions "as an exercise for the reader," and do not use "// TODO" comments. Every file must be fully written out.
+
+### Tech Stack Expectations:
+- Backend: Node.js with Express.js (TypeScript)
+- Frontend: React.js with Tailwind CSS and Vite (TypeScript)
+- Database: PostgreSQL (using Prisma ORM)
+- Authentication: JWT-based Role-Based Access Control (RBAC) with 'resident' and 'admin' roles
+- File Uploads: Cloudinary (or local multer storage with a clean abstraction for cloud)
+- Emails: Nodemailer (configured for Ethereal Email or a standard SMTP free tier)
+
+---
+
+### 1. Database Schema (Prisma)
+Generate a `schema.prisma` file containing:
+- `User`: id, email, password (hashed), name, role (ENUM: RESIDENT, ADMIN), createdAt.
+- `Complaint`: id, title, description, category (ENUM: PLUMBING, ELECTRICAL, SECURITY, CLEANLINESS, OTHERS), status (ENUM: OPEN, IN_PROGRESS, RESOLVED), priority (ENUM: LOW, MEDIUM, HIGH), imageUrl, residentId (FK to User), createdAt, updatedAt.
+- `ComplaintHistory`: id, complaintId (FK), status, note, actorId (FK to User), timestamp.
+- `Notice`: id, title, content, isImportant (Boolean), adminId (FK to User), createdAt.
+- `SystemConfig`: id, overdueDaysThreshold (Int, default 3).
+
+### 2. Backend API Implementation (Express + TypeScript)
+Implement a modular Express app structure: `server.ts`, `routes/`, `controllers/`, `middleware/`, and `utils/`.
+- Auth Middleware: Validate JWTs and enforce roles (`isAdmin`, `isResident`).
+- Complaint Routes:
+  - POST `/api/complaints` (Resident only, handles optional photo upload using multer/cloudinary).
+  - GET `/api/complaints/my` (Resident only, fetches their complaints with full history).
+  - GET `/api/complaints` (Admin only, supports filtering by category, status, date. Automatically flags and marks complaints as overdue in the payload if `now - createdAt > overdueDaysThreshold` and status is not RESOLVED. Overdue complaints must sort to the top).
+  - PATCH `/api/complaints/:id/status` (Admin only, updates status/priority, appends to `ComplaintHistory`, triggers background email notification via Nodemailer).
+- Notice Routes:
+  - POST `/api/notices` (Admin only, allows pinning 'important' notices).
+  - GET `/api/notices` (Public/Authenticated, returns notices sorted with `isImportant: true` pinned at the top).
+- Dashboard Route:
+  - GET `/api/admin/dashboard` (Admin only, returns total counts grouped by status, grouped by category, and total overdue count).
+
+### 3. Frontend Implementation (React + Vite + Tailwind CSS)
+Build a clean, modern UI with a cohesive dashboard design. Separate by components and pages:
+- Auth Pages: Login and Registration.
+- Resident Dashboard:
+  - Form to raise a complaint (Title, Description, Category dropdown, File upload input).
+  - List of past complaints showing current status badges (Open, In Progress, Resolved). Clicking a complaint opens a modal showing its step-by-step history timeline.
+  - Notice Board widget at the side, showing pinned notices in a distinct color/style.
+- Admin Dashboard:
+  - Summary cards at the top (Total Open, Total In Progress, Total Overdue, Total Resolved).
+  - Filters sidebar/header (Category, Status, Overdue toggle).
+  - Main Table: Lists complaints (Overdue highlighted clearly with a red badge). Clicking a row opens a detail panel to change priority (Low/Med/High), change status, add an optional update note, and view the user's uploaded photo.
+  - Notice Management Form: To post new announcements and toggle the "Important" flag.
+
+### 4. Email & Automation Utilities
+- Write a utility function `sendEmail(to, subject, html)` using Nodemailer.
+- Fire an email when:
+  1. An admin updates a complaint status (notifies the specific resident).
+  2. An admin posts an "Important" notice (notifies all residents in the system).
+
+### 5. Documentation & Setup Deliverables
+Generate a comprehensive `README.md` containing:
+1. Setup Guide: Step-by-step terminal commands to install dependencies, run migrations (`prisma migrate dev`), and start dev servers.
+2. `.env.example`: Complete template for all database, JWT secrets, and email configuration variables.
+3. System Design Write-up (Max 800 words): Explicitly detailing:
+   - Your architectural approach to the `ComplaintHistory` ledger model.
+   - The query logic used for dynamic Overdue Detection.
+   - How photo uploads are processed safely.
+   - The asynchronous notification flow architecture.
+
+Please generate the file structure clearly, wrapping code for each file in its respective Markdown block (e.g., `// backend/src/server.ts`). Let's build the entire application now.

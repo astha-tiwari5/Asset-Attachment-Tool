@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Society Maintenance Tracker"
+version = "1.0.0"
+id = "artifacts/society-tracker"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18181
+
+[services.development]
+run = "pnpm --filter @workspace/society-tracker run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/society-tracker", "run", "build" ]
+publicDir = "artifacts/society-tracker/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18181"
+BASE_PATH = "/"
